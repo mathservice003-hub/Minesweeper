@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="클래식 지뢰찾기를 모던하게 재해석한 프리미엄 웹 퍼즐 게임. 다크 모드 UI, 부드러운 애니메이션, 반응형 디자인.">
+  <meta name="theme-color" content="#0a0a1a">
+  <title>💣 Minesweeper — 지뢰찾기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💣</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Header -->
+    <header class="header" id="header">
+      <div class="header__brand">
+        <span class="header__icon">💣</span>
+        <h1 class="header__title">Minesweeper</h1>
+      </div>
+      <button class="header__settings-btn" id="settingsBtn" aria-label="설정 열기">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Difficulty Selector -->
+      <nav class="difficulty" id="difficulty" aria-label="난이도 선택">
+        <button class="difficulty__btn difficulty__btn--active" data-difficulty="beginner" id="diffBeginner">
+          <span class="difficulty__icon">🟢</span>
+          <span class="difficulty__label">초급</span>
+          <span class="difficulty__info">9×9 · 10💣</span>
+        </button>
+        <button class="difficulty__btn" data-difficulty="intermediate" id="diffIntermediate">
+          <span class="difficulty__icon">🟡</span>
+          <span class="difficulty__label">중급</span>
+          <span class="difficulty__info">16×16 · 40💣</span>
+        </button>
+        <button class="difficulty__btn" data-difficulty="expert" id="diffExpert">
+          <span class="difficulty__icon">🔴</span>
+          <span class="difficulty__label">고급</span>
+          <span class="difficulty__info">30×16 · 99💣</span>
+        </button>
+        <button class="difficulty__btn" data-difficulty="custom" id="diffCustom">
+          <span class="difficulty__icon">⚙️</span>
+          <span class="difficulty__label">커스텀</span>
+          <span class="difficulty__info">사용자 지정</span>
+        </button>
+      </nav>
+
+      <!-- Custom Settings Panel -->
+      <div class="custom-panel" id="customPanel" hidden>
+        <div class="custom-panel__field">
+          <label for="customRows">세로 (rows)</label>
+          <input type="number" id="customRows" min="5" max="50" value="10">
+        </div>
+        <div class="custom-panel__field">
+          <label for="customCols">가로 (cols)</label>
+          <input type="number" id="customCols" min="5" max="50" value="10">
+        </div>
+        <div class="custom-panel__field">
+          <label for="customMines">지뢰 수</label>
+          <input type="number" id="customMines" min="1" max="91" value="15">
+        </div>
+        <button class="custom-panel__apply" id="customApply">적용</button>
+      </div>
+
+      <!-- Status Bar -->
+      <div class="status-bar" id="statusBar">
+        <div class="status-bar__counter" id="mineCounter" aria-label="남은 지뢰 수">
+          <span class="status-bar__icon">🚩</span>
+          <span class="status-bar__display" id="mineDisplay">010</span>
+        </div>
+        <button class="status-bar__face" id="faceBtn" aria-label="새 게임">
+          <span id="faceEmoji">😀</span>
+        </button>
+        <div class="status-bar__counter" id="timerCounter" aria-label="경과 시간">
+          <span class="status-bar__display" id="timerDisplay">000</span>
+          <span class="status-bar__icon">⏱️</span>
+        </div>
+      </div>
+
+      <!-- Game Board Container -->
+      <div class="board-container" id="boardContainer">
+        <div class="board" id="board" role="grid" aria-label="지뢰찾기 게임 보드">
+          <!-- Cells will be rendered here by JS -->
+        </div>
+      </div>
+
+      <!-- Game Over / Win Overlay -->
+      <div class="overlay" id="overlay" hidden>
+        <div class="overlay__content">
+          <span class="overlay__emoji" id="overlayEmoji">💀</span>
+          <h2 class="overlay__title" id="overlayTitle">게임 오버</h2>
+          <p class="overlay__message" id="overlayMessage">지뢰를 밟았습니다!</p>
+          <p class="overlay__time" id="overlayTime"></p>
+          <p class="overlay__record" id="overlayRecord" hidden></p>
+          <button class="overlay__btn" id="overlayBtn">다시 하기</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" id="footer">
+      <div class="footer__records" id="footerRecords">
+        <span class="footer__label">🏆 Best:</span>
+        <span class="footer__best" id="bestTime">--</span>
+      </div>
+      <div class="footer__sound">
+        <button class="footer__sound-btn" id="soundToggle" aria-label="사운드 토글">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Confetti Canvas -->
+    <canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+
+    <!-- Aria Live Region -->
+    <div class="sr-only" aria-live="polite" id="ariaLive"></div>
+  </div>
+
+  <script src="js/sound.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
